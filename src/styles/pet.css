@@ -54,6 +54,10 @@
 .pet-actor--sleep .cat-open-eyes { opacity: 0; animation: none; }.pet-actor--sleep .cat-eyes { opacity: 1; animation: none; }
 .pet-actor--look .cat-head { animation: pet-look 1s ease-in-out 2; }
 .pet-actor--look .cat-tail { animation-duration: 1.2s; }
+.pet-actor--think .cat-head { animation: pet-think 1.1s ease-in-out infinite alternate; }
+.pet-actor--think .cat-tail { animation-duration: 1.4s; }
+.pet-actor--talk .cat-head { animation: pet-talk 1.3s ease-in-out infinite; }
+.pet-actor--talk .cat-smile { animation: pet-talk-mouth .28s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 .pet-actor--stretch .cat-body { animation: pet-stretch-body 2.1s ease-in-out 1; }
 .pet-actor--stretch .cat-head { animation: pet-stretch-head 2.1s ease-in-out 1; }
 .pet-actor--stretch .leg--front-a, .pet-actor--stretch .leg--front-b { animation: pet-stretch-paws 2.1s ease-in-out 1; }
@@ -78,6 +82,9 @@
 .cat-avatar .cat-art { width: 100%; height: 100%; transform: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 @keyframes pet-breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.018); } }
+@keyframes pet-think { from { transform: rotate(-3deg) translateY(0); } to { transform: rotate(3deg) translateY(-2px); } }
+@keyframes pet-talk { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+@keyframes pet-talk-mouth { from { transform: scaleY(.7); } to { transform: scaleY(1.25); } }
 @keyframes pet-sleep-breathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.045,.965); } }
 @keyframes pet-head { 0%,82%,100% { transform: rotate(0); } 87% { transform: rotate(-3deg); } 93% { transform: rotate(2deg); } }
 @keyframes pet-ear-twitch { 0%,91%,100% { transform: rotate(0); } 94% { transform: rotate(-8deg); } 97% { transform: rotate(4deg); } }
@@ -131,10 +138,11 @@
 .cat-chat__message-actions button:hover { background: #fff; }
 .cat-chat__loading { display: flex; align-items: center; gap: 8px; padding: 9px 12px; color: #766e61; font-size: .82rem; }
 .cat-chat__typing-dots { width: 9px; height: 9px; border-radius: 50%; background: #c6a968; animation: cat-chat-pulse 1s ease-in-out infinite alternate; }
-.cat-chat__notice { margin: 0 12px 8px; padding: 9px 11px; border-radius: 10px; background: #f8f2e9; color: #725941; font-size: .77rem; line-height: 1.5; }
+.cat-chat__notice { display: flex; align-items: center; gap: 9px; margin: 0 12px 8px; padding: 9px 11px; border-radius: 10px; background: #f8f2e9; color: #725941; font-size: .77rem; line-height: 1.5; }.cat-chat__notice > span { flex: 1; }.cat-chat__notice > button { min-height: 36px; flex: 0 0 auto; padding: 0 10px; border: 1px solid #d9c8a4; border-radius: 9px; background: #fffefa; color: #725a32; font: inherit; font-weight: 700; cursor: pointer; }.cat-chat__notice > button:disabled { opacity: .55; cursor: wait; }
 .cat-chat__urgent { margin: 0 12px 8px; padding: 10px 11px; border: 1px solid #e8c9b7; border-radius: 11px; background: #fbf1eb; color: #774e3a; font-size: .82rem; font-weight: 650; line-height: 1.55; }
 .cat-chat__composer { display: grid; gap: 7px; padding: 10px 12px 11px; border-top: 1px solid #eee9df; background: #fffdfa; }
 .cat-chat__consent, .cat-chat__voice-toggle, .cat-chat__privacy > label { display: flex; align-items: flex-start; gap: 7px; color: #625d53; font-size: .73rem; line-height: 1.45; cursor: pointer; }
+.cat-chat__data-warning { padding: 0 0 1px 25px; color: #796b52; font-size: .68rem; line-height: 1.45; }
 .cat-chat__consent input, .cat-chat__voice-toggle input, .cat-chat__privacy input { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; accent-color: #987946; }
 .cat-chat__input-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 48px; align-items: end; gap: 7px; }
 .cat-chat__input-row textarea { min-height: 53px; max-height: 106px; resize: vertical; padding: 10px 11px; border: 1px solid #e4dece; border-radius: 13px; background: #fff; color: #4b463d; font: inherit; font-size: .9rem; line-height: 1.5; }

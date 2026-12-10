@@ -33,6 +33,8 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build site
         run: pnpm build
+        env:
+          VITE_CHAT_API_URL: ${{ vars.VITE_CHAT_API_URL }}
       - name: Add SPA fallback
         run: cp dist/index.html dist/404.html
       - name: Configure GitHub Pages

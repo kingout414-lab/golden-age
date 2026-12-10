@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react'
 import CatChatPanel from './CatChatPanel'
+import type { PetReaction } from './CatChatPanel'
 
-type Mood = 'sit' | 'walk' | 'groom' | 'sleep' | 'look' | 'stretch' | 'yawn'
+type Mood = 'sit' | 'walk' | 'groom' | 'sleep' | 'look' | 'stretch' | 'yawn' | 'think' | 'talk'
 type Point = { x: number; y: number }
 const petWidth = (screenWidth: number) => screenWidth <= 600 ? 88 : 112
 const petHeight = (screenWidth: number) => screenWidth <= 600 ? 76 : 100
@@ -25,6 +26,7 @@ export function CatCompanion() {
   const [facing, setFacing] = useState<1 | -1>(-1)
   const [travelTime, setTravelTime] = useState(2.5)
   const [isChatOpen, setIsChatOpen] = useState(false)
+  const [chatBusy, setChatBusy] = useState(false)
   const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [screen, setScreen] = useState(() => ({ width: window.innerWidth, height: window.innerHeight }))
 
@@ -78,6 +80,7 @@ export function CatCompanion() {
 
   useEffect(() => {
     if (isDragging) return
+    if (chatBusy) return
     if (reducedMotion || isChatOpen) {
       setMood(isChatOpen ? 'look' : 'sit')
       return
@@ -137,7 +140,7 @@ export function CatCompanion() {
     }, wait(5200, 9800))
 
     return () => { cancelled = true; window.clearTimeout(timer) }
-  }, [findSafePoint, isChatOpen, isDragging, reducedMotion])
+  }, [chatBusy, findSafePoint, isChatOpen, isDragging, reducedMotion])
 
   const petStyle = useMemo(() => ({
     '--pet-x': `${position.x}px`, '--pet-y': `${position.y}px`, '--pet-face': facing, '--pet-travel': isDragging ? '0s' : `${travelTime}s`,
@@ -194,6 +197,11 @@ export function CatCompanion() {
     setIsChatOpen(true)
   }
 
+  const reactToChat = (reaction: PetReaction) => {
+    setMood(reaction)
+    setChatBusy(reaction === 'think' || reaction === 'talk')
+  }
+
   return <div className="cat-companion" aria-label="화면을 돌아다니는 반려묘 골든">
     <div className={`pet-actor pet-actor--${mood}`} style={petStyle}>
       <button className={`pet-touch-target${isDragging ? ' pet-touch-target--dragging' : ''}`} onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClick={reactToClick} aria-label="고양이 골든을 쓰다듬어요. 길게 눌러 이동할 수 있어요." title="골든을 잡아 끌어 이동하기">
@@ -202,7 +210,7 @@ export function CatCompanion() {
       </button>
       {mood === 'sleep' && <span className="pet-zs" aria-hidden="true">z z</span>}
     </div>
-    {isChatOpen && <CatChatPanel style={chatPosition} avatar={<CatArt mood="sit" />} onClose={() => setIsChatOpen(false)} onReact={() => setMood('look')} />}
+    {isChatOpen && <CatChatPanel style={chatPosition} avatar={<CatArt mood="sit" />} onClose={() => setIsChatOpen(false)} onReact={reactToChat} />}
   </div>
 }
 
