@@ -1,0 +1,166 @@
+.cat-companion { position: fixed; z-index: 20; inset: 0; pointer-events: none; }
+.pet-actor { position: fixed; top: 0; left: 0; width: 112px; height: 108px; transform: translate3d(var(--pet-x), var(--pet-y), 0) scaleX(var(--pet-face)); transform-origin: 56px 52px; transition: transform var(--pet-travel, 2.5s) cubic-bezier(.3,.65,.35,1); pointer-events: none; will-change: transform; }
+.pet-touch-target { width: 112px; height: 100px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 45%; background: transparent; cursor: grab; touch-action: none; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.pet-touch-target--dragging { cursor: grabbing; }
+.pet-touch-target:focus-visible { outline: 2px solid var(--color-gold-deep); outline-offset: -4px; }
+.pet-touch-target:hover .cat-art { filter: drop-shadow(0 6px 7px rgb(90 68 30 / 15%)); }
+.cat-art { width: 112px; height: 100px; transform: scale(1.1); transform-origin: center; overflow: visible; filter: drop-shadow(0 3px 3px rgb(90 68 30 / 7%)); }
+.cat-shadow { transform-origin: center; animation: pet-shadow 3.2s ease-in-out infinite; }
+.cat-body { transform-origin: 82px 110px; animation: pet-breathe 3.6s ease-in-out infinite; }
+.cat-head { transform-box: fill-box; transform-origin: 50% 85%; animation: pet-head 6s ease-in-out infinite; }
+.cat-tail { transform-box: fill-box; transform-origin: 93% 72%; animation: pet-tail 3s ease-in-out infinite; }
+.cat-ear { transform-box: fill-box; transform-origin: 50% 90%; }
+.cat-ear--left { animation: pet-ear-twitch 8s ease-in-out infinite; }
+.cat-ear--right { animation: pet-ear-twitch 8s ease-in-out 1.6s infinite; }
+.cat-open-eyes { animation: pet-blink 6.4s infinite; }
+.cat-eyes { opacity: 0; animation: pet-blink-line 6.4s infinite; }
+.leg { transform-box: fill-box; transform-origin: 50% 5%; }
+.cat-groom-paw { transform-box: fill-box; transform-origin: 50% 90%; opacity: 0; }
+.cat-groom-tongue { opacity: 0; }
+.cat-yawn-mouth { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.cat-smile { opacity: 1; }
+.cat-sleep-pose { display: none; transform-box: fill-box; transform-origin: center; }
+.cat-walk-pose { display: none; }
+.cat-art--walk .cat-walk-pose { display: block; }
+.cat-art--walk .cat-body, .cat-art--walk .cat-legs, .cat-art--walk .cat-collar, .cat-art--walk .cat-head, .cat-art--walk .cat-groom-paw, .cat-art--walk .cat-groom-tongue, .cat-art--walk .cat-yawn-mouth, .cat-art--walk > .cat-tail { display: none; }
+.cat-walk-body { transform-box: fill-box; transform-origin: 50% 85%; }
+.cat-walk-head { transform-box: fill-box; transform-origin: 45% 90%; }
+.cat-walk-tail { transform-box: fill-box; transform-origin: 95% 80%; }
+.walk-leg { transform-box: fill-box; transform-origin: 50% 5%; }
+.cat-sleep-tail { transform-box: fill-box; transform-origin: 80% 55%; animation: pet-sleep-tail 4s ease-in-out infinite; }
+.cat-sleep-body { transform-box: fill-box; transform-origin: 50% 85%; animation: pet-sleep-breathe 3.1s ease-in-out infinite; }
+.cat-art--sleep .cat-shadow { opacity: .07; }
+.cat-art--sleep .cat-body, .cat-art--sleep .cat-legs, .cat-art--sleep .cat-collar, .cat-art--sleep .cat-head, .cat-art--sleep .cat-groom-paw, .cat-art--sleep .cat-groom-tongue, .cat-art--sleep .cat-yawn-mouth, .cat-art--sleep > .cat-tail { display: none; }
+.cat-art--sleep .cat-sleep-pose { display: block; }
+.pet-actor--walk .cat-body { animation: pet-walk-body .38s ease-in-out infinite alternate; }
+.pet-actor--walk .cat-head { animation: pet-walk-head .38s ease-in-out infinite alternate; }
+.pet-actor--walk .cat-tail { animation: pet-tail .72s ease-in-out infinite alternate; }
+.pet-actor--walk .leg--front-a, .pet-actor--walk .leg--back-b { animation: pet-step .34s ease-in-out infinite alternate; }
+.pet-actor--walk .leg--front-b, .pet-actor--walk .leg--back-a { animation: pet-step .34s ease-in-out infinite alternate-reverse; }
+.pet-actor--walk .cat-walk-body { animation: pet-walk-body .38s ease-in-out infinite alternate; }
+.pet-actor--walk .cat-walk-head { animation: pet-walk-head .48s ease-in-out infinite alternate; }
+.pet-actor--walk .cat-walk-tail { animation: pet-tail .72s ease-in-out infinite alternate; }
+.pet-actor--walk .walk-leg--one, .pet-actor--walk .walk-leg--three { animation: pet-step .34s ease-in-out infinite alternate; }
+.pet-actor--walk .walk-leg--two, .pet-actor--walk .walk-leg--four { animation: pet-step .34s ease-in-out infinite alternate-reverse; }
+.pet-actor--walk .cat-eyes { opacity: 0; }.pet-actor--walk .cat-open-eyes { opacity: 1; }
+.pet-actor--walk .cat-art .cat-body { transform-origin: 80px 105px; }
+.pet-actor--walk .cat-art .cat-head { transform-origin: 50% 86%; }
+.pet-actor--groom .cat-head { animation: pet-groom-head .8s ease-in-out infinite alternate; }
+.pet-actor--groom .cat-groom-paw { opacity: 1; animation: pet-groom-paw .82s ease-in-out infinite alternate; }
+.pet-actor--groom .cat-groom-tongue { opacity: 1; animation: pet-groom-lick .82s ease-in-out infinite; }
+.pet-actor--groom .cat-smile { opacity: 0; }
+.pet-actor--groom .cat-tail { animation-duration: 2.3s; }
+.pet-actor--sleep .cat-sleep-body { animation: pet-sleep-breathe 3.1s ease-in-out infinite; }
+.pet-actor--sleep .cat-open-eyes { opacity: 0; animation: none; }.pet-actor--sleep .cat-eyes { opacity: 1; animation: none; }
+.pet-actor--look .cat-head { animation: pet-look 1s ease-in-out 2; }
+.pet-actor--look .cat-tail { animation-duration: 1.2s; }
+.pet-actor--stretch .cat-body { animation: pet-stretch-body 2.1s ease-in-out 1; }
+.pet-actor--stretch .cat-head { animation: pet-stretch-head 2.1s ease-in-out 1; }
+.pet-actor--stretch .leg--front-a, .pet-actor--stretch .leg--front-b { animation: pet-stretch-paws 2.1s ease-in-out 1; }
+.pet-actor--yawn .cat-yawn-mouth { opacity: 1; animation: pet-yawn 1.8s ease-in-out 1; }
+.pet-actor--yawn .cat-open-eyes { animation: pet-sleep-eyes 1.8s ease-in-out 1; }
+.pet-actor--yawn .cat-eyes { animation: pet-yawn-closed 1.8s ease-in-out 1; }
+.pet-actor--yawn .cat-smile { opacity: 0; }
+.cat-art--held { transform: translateY(-7px) rotate(-2deg) scale(1.1); transition: transform .14s ease-out; }
+.cat-art--held .cat-open-eyes { opacity: 0; animation: none; }
+.cat-art--held .cat-eyes { opacity: 1; animation: none; }
+.cat-art--held .cat-body, .cat-art--held .cat-walk-body, .cat-art--held .cat-sleep-body { animation: pet-held-scruff .42s ease-in-out infinite alternate; }
+.cat-art--held .cat-legs, .cat-art--held .cat-walk-legs { transform: translateY(-2px); }
+.cat-art--held .cat-ear--left { animation: pet-held-ear-left .22s ease-out forwards; }
+.cat-art--held .cat-ear--right { animation: pet-held-ear-right .22s ease-out forwards; }
+.pet-zs { position: absolute; top: 2px; right: 6px; color: #a18c63; font-family: var(--font-serif); font-size: 15px; letter-spacing: 4px; animation: pet-zzz 2.6s ease-in-out infinite; }
+.pet-speech { position: fixed; z-index: 22; display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: 210px; padding: 10px 13px; border: 1px solid #eadfc7; border-radius: 14px 14px 4px 14px; background: #fffefa; box-shadow: 0 8px 22px rgb(75 70 61 / 13%); color: var(--color-charcoal); font-size: .86rem; line-height: 1.4; animation: pet-pop .2s ease-out both; pointer-events: auto; }
+.pet-speech::after { content: ''; position: absolute; bottom: -6px; left: calc(50% - 5px); width: 10px; height: 10px; border-right: 1px solid #eadfc7; border-bottom: 1px solid #eadfc7; background: #fffefa; transform: rotate(45deg); }
+.pet-speech--below { border-radius: 14px 14px 14px 4px; }.pet-speech--below::after { top: -6px; bottom: auto; border: 0; border-top: 1px solid #eadfc7; border-left: 1px solid #eadfc7; }
+.pet-speech > button { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 0; border-radius: 999px; background: #f5efdf; color: #846a3c; font: inherit; font-size: .74rem; cursor: pointer; }.pet-speech > button:hover { background: #ece2c9; }
+.cat-chat { position: fixed; z-index: 22; right: auto; bottom: auto; width: min(320px, calc(100vw - 20px)); overflow: hidden; border: 1px solid #e9e2d3; border-radius: 22px; background: #fff; box-shadow: 0 18px 54px rgb(75 70 61 / 20%); pointer-events: auto; }
+.cat-chat__header { min-height: 74px; display: flex; align-items: center; gap: 11px; padding: 11px 15px; background: #f8f5ed; }.cat-avatar { width: 61px; height: 61px; display: grid; place-items: center; padding: 3px; border-radius: 50%; background: #f8f4e8; }.cat-avatar--small { width: 46px; height: 46px; background: #fff; }.cat-chat__header strong, .cat-chat__header small { display: block; }.cat-chat__header strong { font-size: .96rem; }.cat-chat__header small { color: #777064; font-size: .76rem; }.cat-chat__header > button { width: 38px; height: 38px; display: grid; place-items: center; margin-left: auto; border: 0; border-radius: 50%; background: transparent; color: #746e63; cursor: pointer; }.cat-chat__header > button:hover { background: #eee8db; }.cat-chat__body { min-height: 133px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 19px 16px; }.cat-message { max-width: 275px; padding: 11px 13px; border-radius: 5px 16px 16px; background: #f6f2e9; font-size: .9rem; line-height: 1.6; }.cat-chat__body > small { padding-left: 5px; color: #898275; font-size: .72rem; }.cat-chat__input { display: flex; align-items: center; gap: 8px; margin: 0 12px 12px; padding: 7px 8px 7px 13px; border: 1px solid #eee9df; border-radius: 999px; color: #948c7e; font-size: .77rem; }.cat-chat__input span { flex: 1; }.cat-chat__input button { width: 35px; height: 35px; display: grid; place-items: center; border: 0; border-radius: 50%; background: #eeeae1; color: #aaa394; }
+.cat-avatar .cat-art { width: 100%; height: 100%; transform: none; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+@keyframes pet-breathe { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(1.018); } }
+@keyframes pet-sleep-breathe { 0%,100% { transform: scale(1,1); } 50% { transform: scale(1.045,.965); } }
+@keyframes pet-head { 0%,82%,100% { transform: rotate(0); } 87% { transform: rotate(-3deg); } 93% { transform: rotate(2deg); } }
+@keyframes pet-ear-twitch { 0%,91%,100% { transform: rotate(0); } 94% { transform: rotate(-8deg); } 97% { transform: rotate(4deg); } }
+@keyframes pet-tail { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(8deg); } }
+@keyframes pet-sleep-tail { 0%,100% { transform: rotate(0); } 50% { transform: rotate(4deg); } }
+@keyframes pet-blink { 0%,45%,48%,73%,76%,100% { opacity: 1; } 46%,47%,74%,75% { opacity: 0; } }
+@keyframes pet-blink-line { 0%,45%,48%,73%,76%,100% { opacity: 0; } 46%,47%,74%,75% { opacity: 1; } }
+@keyframes pet-walk-body { from { transform: translateY(-1px) scaleY(.99); } to { transform: translateY(2px) scaleY(1.025); } }
+@keyframes pet-walk-head { from { transform: translateY(1px) rotate(-2deg); } to { transform: translateY(-1px) rotate(1deg); } }
+@keyframes pet-step { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+@keyframes pet-groom-head { from { transform: rotate(0); } to { transform: rotate(9deg) translateY(2px); } }
+@keyframes pet-groom-paw { from { transform: translate(-5px,-12px) rotate(-15deg); } to { transform: translate(-13px,-29px) rotate(-42deg); } }
+@keyframes pet-groom-lick { 0%,45%,100% { transform: scaleY(.5); transform-origin: center; } 25%,70% { transform: scaleY(1); transform-origin: center; } }
+@keyframes pet-sleep-head { 0%,100% { transform: rotate(7deg) translateY(2px); } 50% { transform: rotate(10deg) translateY(4px); } }
+@keyframes pet-look { 0%,100% { transform: rotate(0); } 35% { transform: rotate(10deg) translateY(-2px); } 68% { transform: rotate(-5deg); } }
+@keyframes pet-stretch-body { 0%,100% { transform: scale(1); } 38%,75% { transform: scale(1.09,.92); } }
+@keyframes pet-stretch-head { 0%,100% { transform: translateY(0); } 40%,72% { transform: translateY(-8px) rotate(-5deg); } }
+@keyframes pet-stretch-paws { 0%,100% { transform: rotate(0); } 40%,70% { transform: rotate(-25deg) translateY(-3px); } }
+@keyframes pet-yawn { 0%,100% { transform: scaleY(.2); } 30%,67% { transform: scaleY(1); } }
+@keyframes pet-sleep-eyes { 0%,30%,72%,100% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes pet-yawn-closed { 0%,30%,72%,100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes pet-held-scruff { from { transform: translateY(-1px) scaleY(.97); } to { transform: translateY(-5px) scaleY(.93); } }
+@keyframes pet-held-ear-left { to { transform: rotate(-12deg); } }
+@keyframes pet-held-ear-right { to { transform: rotate(12deg); } }
+@keyframes pet-zzz { 0% { opacity: 0; transform: translate(4px,8px) scale(.8); } 35% { opacity: 1; } 100% { opacity: 0; transform: translate(-6px,-13px) scale(1.1); } }
+@keyframes pet-shadow { 0%,100% { transform: scaleX(1); opacity: .1; } 50% { transform: scaleX(.92); opacity: .07; } }
+@keyframes pet-pop { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0 0; } }
+@media (max-width: 600px) { .pet-actor { width: 88px; height: 76px; transform-origin: 44px 38px; }.pet-touch-target { width: 88px; height: 76px; }.cat-art { width: 84px; height: 74px; }.pet-speech { left: 44px; max-width: 185px; font-size: .8rem; }.cat-chat { width: min(320px, calc(100vw - 20px)); } }
+@media (prefers-reduced-motion: reduce) { .pet-actor { transition: none !important; }.pet-actor *, .pet-actor *::before, .pet-actor *::after { animation: none !important; }.pet-shadow { animation: none !important; }.pet-speech { animation: none; } }
+
+/* AI companion chat panel */
+.cat-chat { z-index: 30; display: flex; flex-direction: column; width: min(390px, calc(100vw - 20px)); max-height: min(660px, calc(100dvh - 96px)); }
+.cat-chat__identity { min-width: 0; flex: 1; }
+.cat-chat__identity strong { color: #4b463d; font-size: 1.06rem; }
+.cat-chat__identity small { color: #746e63; font-size: .78rem; }
+.cat-chat__status { min-height: 36px; display: flex; align-items: center; gap: 7px; padding: 0 15px; border-bottom: 1px solid #eee9df; color: #6d675c; font-size: .78rem; }
+.cat-chat__status-dot { width: 8px; height: 8px; border-radius: 50%; background: #bb8566; }
+.cat-chat__status-dot.is-ready { background: #72916a; }
+.cat-chat__memories { display: grid; gap: 6px; padding: 10px 14px; border-bottom: 1px solid #eee9df; background: #fbf9f4; }
+.cat-chat__memories > strong { color: #61563f; font-size: .82rem; }
+.cat-chat__memories > small { color: #766e61; font-size: .72rem; line-height: 1.45; }
+.cat-chat__memory { display: flex; align-items: flex-start; gap: 8px; padding: 7px 9px; border: 1px solid #eee7d7; border-radius: 10px; background: #fff; color: #5d574d; font-size: .79rem; line-height: 1.5; }
+.cat-chat__memory span { flex: 1; }
+.cat-chat__memory button { width: 27px; height: 27px; display: grid; place-items: center; flex: 0 0 27px; border: 0; border-radius: 8px; background: #f6f2e9; color: #756a53; cursor: pointer; }
+.cat-chat__body { min-height: 115px; max-height: 255px; flex: 1 1 auto; overflow: auto; overscroll-behavior: contain; background: #fff; }
+.cat-chat__message { width: fit-content; max-width: 92%; margin: 0 0 10px; padding: 10px 12px; border-radius: 5px 15px 15px; background: #f6f2e9; color: #4b463d; }
+.cat-chat__message--user { align-self: flex-end; margin-left: auto; border-radius: 15px 5px 15px 15px; background: #efe7d4; }
+.cat-chat__message p { margin: 0; font-size: .91rem; line-height: 1.62; white-space: pre-wrap; overflow-wrap: anywhere; }
+.cat-chat__message-actions { display: flex; justify-content: flex-end; gap: 7px; margin-top: 6px; }
+.cat-chat__message-actions button { min-height: 30px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 7px; border: 0; border-radius: 8px; background: rgb(255 255 255 / 70%); color: #74613d; font: inherit; font-size: .72rem; cursor: pointer; }
+.cat-chat__message-actions button:hover { background: #fff; }
+.cat-chat__loading { display: flex; align-items: center; gap: 8px; padding: 9px 12px; color: #766e61; font-size: .82rem; }
+.cat-chat__typing-dots { width: 9px; height: 9px; border-radius: 50%; background: #c6a968; animation: cat-chat-pulse 1s ease-in-out infinite alternate; }
+.cat-chat__notice { margin: 0 12px 8px; padding: 9px 11px; border-radius: 10px; background: #f8f2e9; color: #725941; font-size: .77rem; line-height: 1.5; }
+.cat-chat__urgent { margin: 0 12px 8px; padding: 10px 11px; border: 1px solid #e8c9b7; border-radius: 11px; background: #fbf1eb; color: #774e3a; font-size: .82rem; font-weight: 650; line-height: 1.55; }
+.cat-chat__composer { display: grid; gap: 7px; padding: 10px 12px 11px; border-top: 1px solid #eee9df; background: #fffdfa; }
+.cat-chat__consent, .cat-chat__voice-toggle, .cat-chat__privacy > label { display: flex; align-items: flex-start; gap: 7px; color: #625d53; font-size: .73rem; line-height: 1.45; cursor: pointer; }
+.cat-chat__consent input, .cat-chat__voice-toggle input, .cat-chat__privacy input { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; accent-color: #987946; }
+.cat-chat__input-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 48px; align-items: end; gap: 7px; }
+.cat-chat__input-row textarea { min-height: 53px; max-height: 106px; resize: vertical; padding: 10px 11px; border: 1px solid #e4dece; border-radius: 13px; background: #fff; color: #4b463d; font: inherit; font-size: .9rem; line-height: 1.5; }
+.cat-chat__input-row textarea::placeholder { color: #8b8579; }
+.cat-chat__input-row > button { width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid #e1d7c1; border-radius: 14px; background: #f7f3e9; color: #7a6438; cursor: pointer; }
+.cat-chat__input-row > .cat-chat__mic { background: #fff; }
+.cat-chat__input-row > .cat-chat__send { border-color: #a98748; background: #a98748; color: #fff; }
+.cat-chat__input-row > button:hover:not(:disabled) { filter: brightness(.97); }
+.cat-chat__input-row > button:disabled { opacity: .48; cursor: not-allowed; }
+.cat-chat__stop-mic { grid-column: 1 / -1; width: auto !important; height: 38px !important; display: flex !important; border-radius: 10px !important; font-size: .82rem !important; }
+.cat-chat__support-note { color: #7b7469; font-size: .7rem; }
+.cat-chat__privacy { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px; padding: 9px 13px 11px; border-top: 1px solid #eee9df; background: #faf8f2; }
+.cat-chat__privacy > small { grid-column: 1 / -1; color: #777064; font-size: .68rem; line-height: 1.45; }
+.cat-chat__privacy > button { min-height: 30px; display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border: 0; border-radius: 8px; background: #fff; color: #725a32; font: inherit; font-size: .72rem; cursor: pointer; }
+.cat-chat__voice-consent { position: absolute; z-index: 2; inset: 74px 0 0; display: grid; place-items: center; padding: 15px; background: rgb(75 70 61 / 45%); }
+.cat-chat__voice-consent > div { width: 100%; padding: 18px; border: 1px solid #e9e2d3; border-radius: 17px; background: #fffefa; box-shadow: var(--shadow-float); }
+.cat-chat__voice-consent h3 { margin: 0 0 8px; color: #4b463d; font-size: 1.08rem; }
+.cat-chat__voice-consent p { margin: 0 0 9px; color: #6e695f; font-size: .83rem; line-height: 1.6; }
+.cat-chat__voice-consent > div > div { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+.cat-chat__voice-consent > div > div button { min-height: 43px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; border: 1px solid #e3dccd; border-radius: 11px; background: #fff; color: #5e584d; font: inherit; font-size: .82rem; font-weight: 700; cursor: pointer; }
+.cat-chat__voice-consent > div > div .is-primary { border-color: #a98748; background: #a98748; color: #fff; }
+@keyframes cat-chat-pulse { from { opacity: .45; transform: scale(.85); } to { opacity: 1; transform: scale(1.1); } }
+@media (max-width: 600px) {
+  .cat-chat { max-height: calc(100dvh - 104px); }
+  .cat-chat__body { max-height: 30dvh; }
+  .cat-chat__input-row { grid-template-columns: minmax(0, 1fr) 46px 46px; gap: 5px; }
+  .cat-chat__input-row > button { width: 46px; height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { .cat-chat__typing-dots { animation: none; } }

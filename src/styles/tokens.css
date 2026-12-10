@@ -1,0 +1,35 @@
+:root {
+  font-size: var(--text-scale, 100%);
+  color-scheme: light;
+  --color-white: #fff;
+  --color-ivory: #f8f5ed;
+  --color-gold: #d6bc83;
+  --color-gold-deep: #a98748;
+  --color-charcoal: #4b463d;
+  --color-muted: #817b70;
+  --color-line: #e9e3d6;
+  --color-sage: #c7c7a7;
+  --color-rose: #dfb9a7;
+  --font-sans: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-serif: "Noto Serif KR", "Batang", serif;
+  --text-xs: .875rem;
+  --text-sm: 1rem;
+  --text-md: 1.125rem;
+  --text-lg: 1.375rem;
+  --text-xl: 2rem;
+  --text-display: clamp(3rem, 5.3vw, 5.25rem);
+  --space-1: .5rem;
+  --space-2: 1rem;
+  --space-3: 1.5rem;
+  --space-4: 2rem;
+  --space-5: 3rem;
+  --space-6: 5rem;
+  --space-7: 7rem;
+  --radius-sm: .75rem;
+  --radius-md: 1.25rem;
+  --radius-lg: 2rem;
+  --radius-pill: 999px;
+  --shadow-card: 0 14px 38px rgb(75 70 61 / 6%);
+  --shadow-float: 0 20px 52px rgb(75 70 61 / 12%);
+  --content-width: 1200px;
+}
