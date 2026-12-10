@@ -141,9 +141,12 @@
 .cat-chat__notice { display: flex; align-items: center; gap: 9px; margin: 0 12px 8px; padding: 9px 11px; border-radius: 10px; background: #f8f2e9; color: #725941; font-size: .77rem; line-height: 1.5; }.cat-chat__notice > span { flex: 1; }.cat-chat__notice > button { min-height: 36px; flex: 0 0 auto; padding: 0 10px; border: 1px solid #d9c8a4; border-radius: 9px; background: #fffefa; color: #725a32; font: inherit; font-weight: 700; cursor: pointer; }.cat-chat__notice > button:disabled { opacity: .55; cursor: wait; }
 .cat-chat__urgent { margin: 0 12px 8px; padding: 10px 11px; border: 1px solid #e8c9b7; border-radius: 11px; background: #fbf1eb; color: #774e3a; font-size: .82rem; font-weight: 650; line-height: 1.55; }
 .cat-chat__composer { display: grid; gap: 7px; padding: 10px 12px 11px; border-top: 1px solid #eee9df; background: #fffdfa; }
-.cat-chat__consent, .cat-chat__voice-toggle, .cat-chat__privacy > label { display: flex; align-items: flex-start; gap: 7px; color: #625d53; font-size: .73rem; line-height: 1.45; cursor: pointer; }
-.cat-chat__data-warning { padding: 0 0 1px 25px; color: #796b52; font-size: .68rem; line-height: 1.45; }
+.cat-chat__voice-toggle, .cat-chat__privacy > label { display: flex; align-items: flex-start; gap: 7px; color: #625d53; font-size: .73rem; line-height: 1.45; cursor: pointer; }
 .cat-chat__consent input, .cat-chat__voice-toggle input, .cat-chat__privacy input { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; accent-color: #987946; }
+.cat-chat__suggestions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cat-chat__suggestions button { min-height: 35px; padding: 5px 9px; border: 1px solid #e7ddc7; border-radius: 999px; background: #fff; color: #695a3e; font: inherit; font-size: .75rem; line-height: 1.35; cursor: pointer; }
+.cat-chat__suggestions button:hover:not(:disabled) { background: #f8f3e8; border-color: #c9b27d; }
+.cat-chat__suggestions button:disabled { opacity: .55; cursor: not-allowed; }
 .cat-chat__input-row { display: grid; grid-template-columns: minmax(0, 1fr) 48px 48px; align-items: end; gap: 7px; }
 .cat-chat__input-row textarea { min-height: 53px; max-height: 106px; resize: vertical; padding: 10px 11px; border: 1px solid #e4dece; border-radius: 13px; background: #fff; color: #4b463d; font: inherit; font-size: .9rem; line-height: 1.5; }
 .cat-chat__input-row textarea::placeholder { color: #8b8579; }

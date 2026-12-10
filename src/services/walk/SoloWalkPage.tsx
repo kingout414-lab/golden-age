@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react'
 import type { CSSProperties } from 'react'
 import { AlertTriangle, ArrowLeft, Check, CloudSun, Footprints, LocateFixed, MapPin, Navigation, RotateCw, Search, ShieldCheck, Square, Timer, Wind, HeartPulse, Clock3, Phone, Trees } from 'lucide-react'
 import { Card } from '../../components/Card'
+import { clearLocalCatWalkContext, updateLocalCatWalkContext } from '../localCatReply'
 import LeafletMapView from './LeafletMapView'
 import { formatDistance, getBrowserLocation, haversineKm, manualAreas, openMeteoWeather, openStreetMapWalkingRoutes, reversePlace, searchPlaces as searchMapPlaces, weatherAdvice } from './providers'
 import type { PlaceSearchResult, WalkRoute, WalkPoint, WeatherReading } from './providers'
@@ -44,6 +45,11 @@ export default function SoloWalkPage({ navigate }: Props) {
   const routeRequestRef = useRef(0)
   const route = recommendations.find((candidate) => candidate.id === selectedRouteId) ?? null
   const gpsReadyToStart = Boolean(origin && destination && route)
+
+  useEffect(() => () => clearLocalCatWalkContext(), [])
+  useEffect(() => {
+    updateLocalCatWalkContext({ origin: origin?.label ?? null, destination: destination?.label ?? null, route, weather, walking: running, elapsedSeconds: elapsed, walkedKm })
+  }, [destination, elapsed, origin, route, running, walkedKm, weather])
 
   useEffect(() => {
     if (!origin) { setWeather(null); setWeatherMessage('출발지를 설정하면 날씨를 확인해요.'); return }
