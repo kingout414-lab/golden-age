@@ -1,4 +1,5 @@
 export type LeafletLatLng = { lat: number; lng: number }
+export type LeafletLayerEvent = { originalEvent?: { stopPropagation(): void } }
 export type LeafletLayerGroup = { clearLayers(): void; addLayer(layer: unknown): void; addTo(map: LeafletMap): unknown }
 export type LeafletMap = {
   setView(center: [number, number], zoom: number): LeafletMap
@@ -16,7 +17,7 @@ type LeafletApi = {
   layerGroup(): LeafletLayerGroup
   marker(point: [number, number], options: { icon: unknown; title: string; alt: string }): unknown
   divIcon(options: { className: string; html: string; iconSize: [number, number]; iconAnchor: [number, number] }): unknown
-  polyline(points: Array<[number, number]>, options: Record<string, unknown>): { addTo(map: LeafletMap): unknown; getBounds(): unknown }
+  polyline(points: Array<[number, number]>, options: Record<string, unknown>): { addTo(map: LeafletMap): unknown; getBounds(): unknown; on(event: 'click', handler: (event: LeafletLayerEvent) => void): unknown; bringToFront(): unknown }
 }
 
 export type { LeafletApi }

@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
-import { AlertTriangle, ArrowLeft, Check, CloudSun, Footprints, LocateFixed, MapPin, Navigation, RotateCw, Search, ShieldCheck, Square, Timer, Wind, HeartPulse, Clock3, Phone } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import { AlertTriangle, ArrowLeft, Check, CloudSun, Footprints, LocateFixed, MapPin, Navigation, RotateCw, Search, ShieldCheck, Square, Timer, Wind, HeartPulse, Clock3, Phone, Trees } from 'lucide-react'
 import { Card } from '../../components/Card'
 import LeafletMapView from './LeafletMapView'
-import { formatDistance, getBrowserLocation, haversineKm, manualAreas, openMeteoWeather, openStreetMapWalkingRoutes, reversePlace, routeModeLabels, searchPlaces as searchMapPlaces, weatherAdvice } from './providers'
-import type { PlaceSearchResult, WalkRouteMode, WalkRoute, WalkPoint, WeatherReading } from './providers'
+import { formatDistance, getBrowserLocation, haversineKm, manualAreas, openMeteoWeather, openStreetMapWalkingRoutes, reversePlace, searchPlaces as searchMapPlaces, weatherAdvice } from './providers'
+import type { PlaceSearchResult, WalkRoute, WalkPoint, WeatherReading } from './providers'
 
 type Props = { navigate: (path: string) => void }
 type Endpoint = 'origin' | 'destination'
-const routeModes: WalkRouteMode[] = ['FOOT']
 const formatDuration = (seconds: number) => `${Math.max(1, Math.round(seconds / 60))}분`
+const routeColors = { comfort: '#A98748', green: '#6E8563', short: '#6886B1' } as const
 
 export default function SoloWalkPage({ navigate }: Props) {
   const [origin, setOrigin] = useState<WalkPoint | null>(null)
@@ -25,8 +26,9 @@ export default function SoloWalkPage({ navigate }: Props) {
   const [loadingSearch, setLoadingSearch] = useState(false)
   const [weather, setWeather] = useState<WeatherReading | null>(null)
   const [weatherMessage, setWeatherMessage] = useState('출발지를 설정하면 날씨를 확인해요.')
-  const [routes, setRoutes] = useState<Partial<Record<WalkRouteMode, WalkRoute>>>({})
-  const [routeMode, setRouteMode] = useState<WalkRouteMode>('FOOT')
+  const [recommendations, setRecommendations] = useState<WalkRoute[]>([])
+  const [selectedRouteId, setSelectedRouteId] = useState<string | null>(null)
+  const [routeCountMessage, setRouteCountMessage] = useState('')
   const [routeLoading, setRouteLoading] = useState(false)
   const [routeError, setRouteError] = useState('')
   const [running, setRunning] = useState(false)
@@ -40,7 +42,7 @@ export default function SoloWalkPage({ navigate }: Props) {
   const watchIdRef = useRef<number | null>(null)
   const previousPointRef = useRef<WalkPoint | null>(null)
   const routeRequestRef = useRef(0)
-  const route = routes[routeMode] ?? null
+  const route = recommendations.find((candidate) => candidate.id === selectedRouteId) ?? null
   const gpsReadyToStart = Boolean(origin && destination && route)
 
   useEffect(() => {
@@ -91,14 +93,17 @@ export default function SoloWalkPage({ navigate }: Props) {
 
   useEffect(() => () => { routeRequestRef.current += 1 }, [])
 
-  const requestRoute = async (from: WalkPoint, to: WalkPoint, mode: WalkRouteMode, reset = false) => {
+  const requestRoute = async (from: WalkPoint, to: WalkPoint, reset = false) => {
     const requestId = ++routeRequestRef.current
-    if (reset) setRoutes({})
+    if (reset) { setRecommendations([]); setSelectedRouteId(null); setRouteCountMessage('') }
     setRouteLoading(true); setRouteError('')
     try {
-      const result = await openStreetMapWalkingRoutes.route(from, to, mode)
+      const result = await openStreetMapWalkingRoutes.recommend(from, to)
       if (requestId !== routeRequestRef.current) return
-      setRoutes((current) => ({ ...(reset ? {} : current), [mode]: result }))
+      setRecommendations(result)
+      setSelectedRouteId(result[0]?.id ?? null)
+      setRouteCountMessage(result.length < 3 ? `보행 경로 서버가 서로 다른 경로 ${result.length}개를 반환했어요. 없는 경로는 만들어 표시하지 않았습니다.` : '실제 보행 경로 후보 3개를 비교합니다.')
+      if (!result.length) setRouteError('보행 경로 후보를 찾지 못했어요. 출발지와 목적지를 다시 확인해 주세요.')
     } catch (error) {
       if (requestId !== routeRequestRef.current) return
       setRouteError(error instanceof Error ? error.message : '도보 경로를 조회하지 못했어요.')
@@ -112,9 +117,9 @@ export default function SoloWalkPage({ navigate }: Props) {
     const nextDestination = endpoint === 'destination' ? point : destination
     if (endpoint === 'origin') { setOrigin(point); setManualAreaIndex('') }
     else setDestination(point)
-    setMapCenter(point); setResults([]); setRouteError(''); setRoutes({}); setRouteMode('FOOT')
+    setMapCenter(point); setResults([]); setRouteError(''); setRecommendations([]); setSelectedRouteId(null); setRouteCountMessage('')
     setLocationMessage(message ?? (endpoint === 'origin' ? '출발지를 설정했어요.' : '목적지를 설정했어요.'))
-    if (nextOrigin && nextDestination) void requestRoute(nextOrigin, nextDestination, 'FOOT', true)
+    if (nextOrigin && nextDestination) void requestRoute(nextOrigin, nextDestination, true)
     else { routeRequestRef.current += 1; setRouteLoading(false) }
   }
 
@@ -156,15 +161,9 @@ export default function SoloWalkPage({ navigate }: Props) {
     }
   }
 
-  const chooseRouteMode = (mode: WalkRouteMode) => {
-    setRouteMode(mode)
-    if (routes[mode]) { routeRequestRef.current += 1; setRouteLoading(false); setRouteError(''); return }
-    if (origin && destination) void requestRoute(origin, destination, mode)
-  }
-
   const resetRoute = () => {
     routeRequestRef.current += 1
-    setOrigin(null); setDestination(null); setRoutes({}); setRouteError(''); setRouteLoading(false)
+    setOrigin(null); setDestination(null); setRecommendations([]); setSelectedRouteId(null); setRouteCountMessage(''); setRouteError(''); setRouteLoading(false)
     setMapCenter(null); setResults([]); setSearchText(''); setManualAreaIndex(''); setSelectedEndpoint('origin')
     setLocationMessage('현재 위치를 사용하거나 지도에서 출발지를 선택해 주세요.')
   }
@@ -213,30 +212,44 @@ export default function SoloWalkPage({ navigate }: Props) {
           <p className="walk-provider-label">OpenStreetMap 데이터 기반 장소 검색 (Photon)</p>
           {searchMessage && <p className="walk-inline-note" role="status">{searchMessage}</p>}
           {results.length > 0 && <ul className="walk-search-results walk-place-search-results">{results.map((place) => <li key={place.id}><span><strong>{place.label}</strong><small>{place.address || place.category}</small><small>위도 {place.lat.toFixed(5)} · 경도 {place.lon.toFixed(5)}</small></span><div><button onClick={() => updateEndpoint(place, 'origin', `${place.label}을(를) 출발지로 설정했어요.`)}>출발</button><button onClick={() => updateEndpoint(place, 'destination', `${place.label}을(를) 목적지로 설정했어요.`)}>목적지</button></div></li>)}</ul>}
-          {destination && <div className="walk-destination"><MapPin size={18} /><span><small>목적지</small>{destination.label}</span><button onClick={() => { setDestination(null); setRoutes({}); setRouteError(''); setRouteLoading(false); routeRequestRef.current += 1 }}>지우기</button></div>}
+          {destination && <div className="walk-destination"><MapPin size={18} /><span><small>목적지</small>{destination.label}</span><button onClick={() => { setDestination(null); setRecommendations([]); setSelectedRouteId(null); setRouteCountMessage(''); setRouteError(''); setRouteLoading(false); routeRequestRef.current += 1 }}>지우기</button></div>}
         </Card>
 
         <Card className="walk-map-card walk-leaflet-card">
           <div className="walk-map-heading"><div><h2><Navigation size={20} /> 산책 지도</h2><p>지도를 드래그하거나 확대·축소할 수 있어요.</p></div><span className="leaflet-map-brand">OPENSTREETMAP</span></div>
           <div className="walk-endpoint-switch" role="group" aria-label="지도 선택 위치"><span>지도에서 선택할 위치</span><button className={selectedEndpoint === 'origin' ? 'is-selected' : ''} onClick={() => setSelectedEndpoint('origin')}>출발지</button><button className={selectedEndpoint === 'destination' ? 'is-selected' : ''} onClick={() => setSelectedEndpoint('destination')}>목적지</button></div>
-          <LeafletMapView origin={origin} destination={destination} route={route} livePosition={running ? livePosition : null} trackPoints={running ? trackPoints : []} center={mapCenter} interactive={!running} onMapSelect={selectOnMap} />
+          <LeafletMapView origin={origin} destination={destination} routes={recommendations} selectedRouteId={selectedRouteId} onRouteSelect={setSelectedRouteId} livePosition={running ? livePosition : null} trackPoints={running ? trackPoints : []} center={mapCenter} interactive={!running} onMapSelect={selectOnMap} />
           <p className="walk-map-attribution">지도·경로: © OpenStreetMap contributors · 도보 길찾기: OSRM 보행 프로필</p>
-          {origin && destination && <div className="walk-route-toolbar"><div><strong>도보 경로 옵션</strong><small>모드는 한 번에 하나씩 조회됩니다.</small></div>{routeLoading && <span className="walk-route-loading"><RotateCw size={16} /> 조회 중</span>}</div>}
-          {origin && destination && <div className="walk-route-modes" role="group" aria-label="도보 경로 옵션">{routeModes.map((mode) => <button key={mode} className={`${routeMode === mode ? 'is-active' : ''}${routes[mode] ? ' is-loaded' : ''}`} onClick={() => chooseRouteMode(mode)} disabled={routeLoading && routeMode === mode}>{routeModeLabels[mode]}{routes[mode] && <Check size={14} />}</button>)}</div>}
-          {routeError && <div className="walk-route-error" role="alert"><AlertTriangle size={18} /><span>{routeError}</span><button onClick={() => origin && destination && void requestRoute(origin, destination, routeMode)} disabled={routeLoading}><RotateCw size={16} />다시 시도</button></div>}
+          {origin && destination && <div className="walk-route-toolbar"><div><strong>추천 도보 경로</strong><small>보행 네트워크에서 반환된 실제 후보만 표시합니다.</small></div>{routeLoading ? <span className="walk-route-loading"><RotateCw size={16} /> 경로 비교 중</span> : <button className="walk-outline-button" onClick={() => void requestRoute(origin, destination, true)}><RotateCw size={16} />다시 찾기</button>}</div>}
+          {routeError && <div className="walk-route-error" role="alert"><AlertTriangle size={18} /><span>{routeError}</span><button onClick={() => origin && destination && void requestRoute(origin, destination, true)} disabled={routeLoading}><RotateCw size={16} />다시 시도</button></div>}
+          {origin && destination && <>
+            <div className="walk-recommendation-list" role="group" aria-label="산책 경로 추천">
+              {recommendations.map((candidate) => <button key={candidate.id} type="button" className={`walk-recommendation-card${selectedRouteId === candidate.id ? ' is-selected' : ''}`} style={{ '--walk-route-color': routeColors[candidate.kind] } as CSSProperties} aria-pressed={selectedRouteId === candidate.id} onClick={() => setSelectedRouteId(candidate.id)}>
+                <span className="walk-recommendation-card__top"><span className="walk-route-color-dot" /><strong>{candidate.title}</strong>{selectedRouteId === candidate.id && <span className="walk-route-selected-label">선택됨</span>}</span>
+                <span className="walk-recommendation-card__stats"><span><Footprints size={17} />{formatDistance(candidate.distanceMeters / 1000)}</span><span><Timer size={17} />약 {formatDuration(candidate.durationSeconds)}</span></span>
+                <span className="walk-recommendation-card__description">{candidate.description}</span>
+                <span className="walk-recommendation-card__places"><MapPin size={15} />{candidate.placeNames.length ? `경로의 OSM 지명: ${candidate.placeNames.join(' · ')}` : '등록된 주요 장소 정보 없음'}</span>
+                <span className="walk-recommendation-card__safety"><ShieldCheck size={15} />{candidate.safetyData}</span>
+              </button>)}
+              {!recommendations.some((candidate) => candidate.kind === 'green') && <div className="walk-recommendation-unavailable"><Trees size={20} /><div><strong>여유로운 산책 코스 · 공원 경유</strong><p>주변 공원·녹지와 이를 통과하는 실제 도보 경로를 확인하지 못해 추천하지 않았어요. 녹지 데이터가 없거나 경로 서버가 이용 불가할 수 있습니다.</p></div></div>}
+              {!recommendations.some((candidate) => candidate.kind === 'short') && <div className="walk-recommendation-unavailable"><Footprints size={20} /><div><strong>짧은 산책 코스</strong><p>다른 대안 경로를 보행 경로 서버가 반환하지 않아 별도 코스를 표시하지 않았어요.</p></div></div>}
+            </div>
+            {routeCountMessage && <p className="walk-recommendation-count" role="status">{routeCountMessage}</p>}
+          </>}
           <p className="walk-map-caveat"><ShieldCheck size={16} />경로는 OpenStreetMap 보행 데이터에 따라 표시돼요. 보행로 상태·조명·실시간 안전을 보장하지 않으며, 경로 요청 시 좌표가 공개 OSRM 서버로 전송됩니다.</p>
         </Card>
 
-        {route && <Card className="walk-route-details-card"><div className="walk-route-details-heading"><div><span className="service-eyebrow">OPENSTREETMAP WALK ROUTE</span><h2>경로 안내</h2></div><button className="walk-outline-button" onClick={() => origin && destination && void requestRoute(origin, destination, routeMode)} disabled={routeLoading}><RotateCw size={17} />경로 새로고침</button></div>
+        {route && <Card className="walk-route-details-card"><div className="walk-route-details-heading"><div><span className="service-eyebrow">OPENSTREETMAP WALK ROUTE</span><h2>{route.title}</h2></div><button className="walk-outline-button" onClick={() => origin && destination && void requestRoute(origin, destination, true)} disabled={routeLoading}><RotateCw size={17} />경로 새로고침</button></div>
           <div className="walk-route-endpoints"><div><small>출발</small><strong>{origin?.label}</strong></div><div><small>목적지</small><strong>{destination?.label}</strong></div></div>
           <div className="walk-route-meta"><span><Footprints size={18} />{formatDistance(route.distanceMeters / 1000)}</span><span><Timer size={18} />약 {formatDuration(route.durationSeconds)}</span><span className="walk-route-mode-label">{route.label}</span></div>
+          <p className="walk-route-feature">{route.description}</p>
           {route.directions.length > 0 && <ol className="walk-guidance-list">{route.directions.slice(0, 7).map((step, index) => <li key={`${route.id}-${index}`}><span>{index + 1}</span><div><strong>{step.guidance}</strong><small>{step.distanceMeters > 0 ? formatDistance(step.distanceMeters / 1000) : ''}{step.durationSeconds > 0 ? ` · 약 ${formatDuration(step.durationSeconds)}` : ''}</small></div></li>)}</ol>}
           <button className="walk-text-button walk-route-reset" onClick={resetRoute}>출발지와 목적지 다시 설정</button>
         </Card>}
       </section>
 
       <aside className="walk-side-column">
-        <Card className="walk-weather-card"><div className="walk-side-title"><CloudSun size={22} /><h2>현재 날씨</h2></div>{weather ? <><div className="walk-temperature">{Math.round(weather.temperature)}<sup>°C</sup><span>{weather.description}</span></div><p className="walk-provider-label">{weatherMessage}</p><p className="walk-weather-advice">{weatherAdvice(weather)}</p><small><Wind size={15} /> 바람 {Math.round(weather.windSpeed)} km/h</small></> : <p className="walk-provider-label">{weatherMessage}</p>}</Card>
+        <Card className="walk-weather-card"><div className="walk-side-title"><CloudSun size={22} /><h2>현재 날씨</h2></div>{weather ? <><div className="walk-temperature">{Math.round(weather.temperature)}<sup>°C</sup><span>{weather.description}</span></div><p className="walk-provider-label">{weatherMessage}</p>{weather.rainProbabilityNext6h != null && <p className="walk-weather-forecast">다음 6시간 비 가능성 최대 <strong>{Math.round(weather.rainProbabilityNext6h)}%</strong>{weather.forecastCodeNext6h != null ? ` · ${weatherAdvice({ ...weather, code: weather.forecastCodeNext6h })}` : ''}</p>}<p className="walk-weather-advice">{weatherAdvice(weather)}</p><small><Wind size={15} /> 바람 {Math.round(weather.windSpeed)} km/h</small></> : <p className="walk-provider-label">{weatherMessage}</p>}</Card>
         <Card className="walk-safety-card"><div className="walk-side-title"><ShieldCheck size={22} /><h2>안전 안내</h2></div>
           <div className={`walk-weather-status${weather ? '' : ' is-unavailable'}`}><CloudSun size={19} /><div><strong>{weather ? '실시간 날씨 안내' : '날씨 확인 필요'}</strong><p>{weather ? weatherAdvice(weather) : weatherMessage}</p></div></div>
           <div className="walk-safety-topic"><ShieldCheck size={18} /><div><strong>보행 안전</strong><p>밝고 사람이 많은 익숙한 공공 산책로를 이용해 주세요. 인적이 드문 골목과 차량이 많은 도로에서는 주의하고, 횡단보도에서는 신호를 확인해 주세요.</p></div></div>

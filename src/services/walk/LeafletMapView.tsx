@@ -9,6 +9,9 @@ type Props = {
   destination: WalkPoint | null
   livePosition?: WalkPoint | null
   route?: WalkRoute | null
+  routes?: WalkRoute[]
+  selectedRouteId?: string | null
+  onRouteSelect?: (routeId: string) => void
   trackPoints?: Array<[number, number]>
   center?: WalkPoint | null
   interactive?: boolean
@@ -17,19 +20,21 @@ type Props = {
 
 const fallbackCenter: WalkPoint = { label: '서울', lat: 37.5663, lon: 126.9779 }
 
-export default function LeafletMapView({ origin, destination, livePosition = null, route = null, trackPoints = [], center = null, interactive = true, onMapSelect }: Props) {
+export default function LeafletMapView({ origin, destination, livePosition = null, route = null, routes = [], selectedRouteId = null, onRouteSelect, trackPoints = [], center = null, interactive = true, onMapSelect }: Props) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<LeafletMap | null>(null)
   const leafletRef = useRef<LeafletApi | null>(null)
   const layerRef = useRef<ReturnType<LeafletApi['layerGroup']> | null>(null)
   const selectRef = useRef(onMapSelect)
   const interactiveRef = useRef(interactive)
+  const routeSelectRef = useRef(onRouteSelect)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
   const [ready, setReady] = useState(false)
   selectRef.current = onMapSelect
   interactiveRef.current = interactive
+  routeSelectRef.current = onRouteSelect
 
   useEffect(() => {
     let cancelled = false
@@ -64,17 +69,31 @@ export default function LeafletMapView({ origin, destination, livePosition = nul
     if (origin) layer.addLayer(makeMarker(leaflet, origin, origin.label === '현재 위치' ? '현재 위치' : '출발', origin.label === '현재 위치' ? 'current' : 'start'))
     if (destination) layer.addLayer(makeMarker(leaflet, destination, '목적지', 'end'))
     if (livePosition) layer.addLayer(makeMarker(leaflet, livePosition, '현재 위치', 'current'))
-    const routeLine = route && route.points.length > 1 ? leaflet.polyline(route.points, { color: '#A98748', weight: 7, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }) : null
-    if (routeLine) layer.addLayer(routeLine)
+    const visibleRoutes = routes.length ? routes : route ? [route] : []
+    const routeLines = visibleRoutes.filter((candidate) => candidate.points.length > 1).map((candidate) => {
+      const selected = candidate.id === selectedRouteId || (!selectedRouteId && candidate.id === route?.id)
+      const color = candidate.kind === 'green' ? '#6E8563' : candidate.kind === 'short' ? '#6886B1' : '#A98748'
+      const line = leaflet.polyline(candidate.points, { color, weight: selected ? 8 : 5, opacity: selected ? 0.96 : 0.58, lineCap: 'round', lineJoin: 'round', interactive: true })
+      line.on('click', (event) => {
+        event.originalEvent?.stopPropagation()
+        routeSelectRef.current?.(candidate.id)
+      })
+      layer.addLayer(line)
+      return { candidate, line, selected }
+    })
+    const selectedLine = routeLines.find((item) => item.selected)?.line
+    if (selectedLine) selectedLine.bringToFront()
     if (trackPoints.length > 1) layer.addLayer(leaflet.polyline(trackPoints, { color: '#607852', weight: 5, opacity: 0.9, lineCap: 'round', lineJoin: 'round' }))
     if (livePosition) mapRef.current.panTo([livePosition.lat, livePosition.lon])
-    else if (routeLine) {
-      mapRef.current.fitBounds(routeLine.getBounds(), { padding: [32, 32], maxZoom: 16 })
+    else if (selectedLine) {
+      mapRef.current.fitBounds(selectedLine.getBounds(), { padding: [32, 32], maxZoom: 16 })
+    } else if (routeLines.length) {
+      mapRef.current.fitBounds(routeLines[0].line.getBounds(), { padding: [32, 32], maxZoom: 16 })
     } else if (center || destination || origin) {
       const point = center ?? destination ?? origin!
       mapRef.current.panTo([point.lat, point.lon])
     }
-  }, [center, destination, livePosition, origin, ready, route, trackPoints])
+  }, [center, destination, livePosition, origin, ready, route, routes, selectedRouteId, trackPoints])
 
   useEffect(() => {
     if (!ready || !mapRef.current || !containerRef.current) return
