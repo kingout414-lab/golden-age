@@ -41,7 +41,7 @@ export default function App({ onStart }: { onStart: () => void }) {
 
       <section className="values-section page-shell" id="values">
         <div className="section-heading"><div><div className="eyebrow"><span /> OUR PROMISE</div><h2>일상에 꼭 필요한<br /><em>세 가지 마음</em></h2></div><p>골든에이지는 건강과 안전, 그리고<br />사람 사이의 따뜻한 연결을 생각합니다.</p></div>
-        <div className="value-grid">{pillars.map(({ icon: Icon, label, copy, number }) => <Card className="value-card" key={number}><div className="card-top"><span className="value-icon"><Icon size={22} strokeWidth={1.7} /></span><span className="card-number">{number}</span></div><h3>{label}</h3><p>{copy}</p><a href="#contact" aria-label={`${label} 자세히 보기`}><ArrowRight size={18} /></a></Card>)}</div>
+        <div className="value-grid">{pillars.map(({ icon: Icon, label, copy, number }) => <Card className="value-card" key={number}><div className="card-top"><span className="value-icon"><Icon size={22} strokeWidth={1.7} /></span><span className="card-number">{number}</span></div><h3>{label}</h3><p>{copy}</p></Card>)}</div>
         <div className="walk-note"><span className="walk-icon"><Footprints size={21} /></span><span>좋은 변화는, 오늘의 한 걸음에서 시작돼요.</span><span className="walk-line" /></div>
       </section>
 
