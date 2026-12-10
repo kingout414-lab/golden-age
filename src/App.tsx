@@ -25,7 +25,7 @@ export default function App({ onStart }: { onStart: () => void }) {
           <div className="eyebrow"><span /> A BETTER EVERYDAY, TOGETHER</div>
           <h1>오늘을 더 건강하고,<br /><em>따뜻하게</em></h1>
           <p className="hero-description">나답게 걷고, 서로 안부를 나누며,<br className="desktop-break" /> 매일의 작은 순간을 더 든든하게.</p>
-          <div className="hero-actions"><Button>골든에이지 알아보기 <ArrowRight size={18} /></Button><a className="quiet-link" href="#about">서비스 둘러보기 <ArrowDown size={16} /></a></div>
+          <div className="hero-actions"><Button onClick={onStart}>시작하기 <ArrowRight size={18} /></Button><a className="quiet-link" href="#about">서비스 둘러보기 <ArrowDown size={16} /></a></div>
           <div className="hero-note"><span className="note-dot"><Heart size={15} /></span><span>당신의 일상 가까이, 언제나 함께</span></div>
         </div>
         <div className="hero-art" aria-label="햇살이 드는 정원에서 나란히 걷는 두 사람의 모습" role="img">
